@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: gateway
+  profiles:
+    active: dev
+  cloud:
+    nacos:
+      server-addr: 192.168.8.3:8848
+      config:
+        file-extension: yaml
+        shared-configs:
+          - data-id: shared-log.yaml
+#    gateway:
+#      httpclient:
+#        pool:
+#          type: fixed
+#          max-connections: 10000
+#          max-life-time: 10
+#          max-idle-time: 10000
+#          acquire-timeout: 10

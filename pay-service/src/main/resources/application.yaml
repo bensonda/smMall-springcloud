@@ -1,0 +1,15 @@
+server:
+  port: 8086
+spring:
+  rabbitmq:
+    host: 192.168.8.3
+    port: 5672
+    virtual-host: /hm
+    username: hm
+    password: 123
+hm:
+  db:
+    database: hm-pay
+  swagger:
+    title: "黑马商城支付服务接口"
+    package: com.hm.pay.controller
