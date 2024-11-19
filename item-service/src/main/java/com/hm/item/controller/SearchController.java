@@ -6,7 +6,7 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
 import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.hm.api.dto.ItemDTO;
+import com.hm.item.domain.dto.ItemDTO;
 import com.hm.item.domain.dto.ItemSearchDto;
 import com.hm.item.domain.po.History;
 import com.hm.item.domain.po.Item;

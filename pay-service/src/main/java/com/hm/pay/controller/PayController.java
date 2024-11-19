@@ -46,4 +46,9 @@ public class PayController {
         payOrderFormDTO.setId(id);
         payOrderService.tryPayOrderByBalance(payOrderFormDTO);
     }
+
+    @GetMapping("/{id}")
+    public Long OrderIdByPayId(@PathVariable("id") Long id){
+        return payOrderService.getById(id).getBizOrderNo();
+    }
 }

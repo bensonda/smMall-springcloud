@@ -1,11 +1,12 @@
 package com.hm.trade.service.impl;
 
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.hm.api.client.CartClient;
 import com.hm.api.client.ItemClient;
-import com.hm.api.dto.ItemDTO;
-import com.hm.api.dto.OrderDetailDTO;
+import com.hm.api.domain.dto.ItemDTO;
+import com.hm.api.domain.dto.OrderDetailDTO;
 import com.hm.trade.domain.dto.OrderFormDTO;
 import com.hm.trade.domain.po.Order;
 import com.hm.trade.domain.po.OrderDetail;
@@ -21,10 +22,7 @@ import org.redisson.api.RedissonClient;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -43,6 +41,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
     private final IOrderDetailService detailService;
     private final CartClient cartClient;
     private final RedissonClient redissonClient;
+    private final IOrderDetailService iOrderDetailService;
 
 
     @Override
@@ -107,6 +106,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         if(b) {
             try {
                 itemClient.deductStock(detailDTOS);
+
             } catch (Exception e) {
                 throw new RuntimeException("库存不足！");
             }finally {
@@ -139,5 +139,15 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
             details.add(detail);
         }
         return details;
+    }
+    @Override
+    public List<OrderDetailDTO> getItemIdByOrderId(Long orderId) {
+        //传来的不是订单号，是支付单号，需要使用支付单号查询订单号
+        //修改PayListen，现在是订单号
+
+        List<OrderDetail> list = iOrderDetailService.list(new LambdaQueryWrapper<OrderDetail>().eq(OrderDetail::getOrderId, orderId));
+        return list.stream()
+                .map(orderDetail -> new OrderDetailDTO(orderDetail.getItemId(),orderDetail.getNum()))
+                .collect(Collectors.toList());
     }
 }

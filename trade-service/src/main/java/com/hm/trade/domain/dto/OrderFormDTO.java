@@ -1,6 +1,6 @@
 package com.hm.trade.domain.dto;
 
-import com.hm.api.dto.OrderDetailDTO;
+import com.hm.api.domain.dto.OrderDetailDTO;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;

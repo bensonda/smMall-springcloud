@@ -1,8 +1,8 @@
 package com.hm.item.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
-import com.hm.api.dto.ItemDTO;
-import com.hm.api.dto.OrderDetailDTO;
+import com.hm.api.domain.dto.ItemDTO;
+import com.hm.api.domain.dto.OrderDetailDTO;
 import com.hm.item.domain.po.Item;
 
 import java.util.Collection;

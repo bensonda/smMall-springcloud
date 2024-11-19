@@ -1,8 +1,11 @@
 package com.hm.trade.service;
 
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.hm.api.domain.dto.OrderDetailDTO;
 import com.hm.trade.domain.dto.OrderFormDTO;
 import com.hm.trade.domain.po.Order;
+
+import java.util.List;
 
 
 /**
@@ -18,4 +21,6 @@ public interface IOrderService extends IService<Order> {
     Long createOrder(OrderFormDTO orderFormDTO);
 
     void markOrderPaySuccess(Long orderId);
+
+    List<OrderDetailDTO> getItemIdByOrderId(Long orderId);
 }

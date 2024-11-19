@@ -1,13 +1,15 @@
 package com.hm.item.service.impl;
 
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.hm.api.dto.ItemDTO;
-import com.hm.api.dto.OrderDetailDTO;
+import com.hm.api.client.TradeClient;
+import com.hm.api.domain.dto.ItemDTO;
+import com.hm.api.domain.dto.OrderDetailDTO;
 import com.hm.item.domain.po.Item;
 import com.hm.item.mapper.ItemMapper;
 import com.hm.item.service.IItemService;
 import com.hmall.common.exception.BizIllegalException;
 import com.hmall.common.utils.BeanUtils;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,7 +24,10 @@ import java.util.List;
  * @author 虎哥
  */
 @Service
+@RequiredArgsConstructor
 public class ItemServiceImpl extends ServiceImpl<ItemMapper, Item> implements IItemService {
+
+    private final TradeClient tradeClient;
 
     @Override
     @Transactional
@@ -46,6 +51,16 @@ public class ItemServiceImpl extends ServiceImpl<ItemMapper, Item> implements II
 
     @Override
     public void reStock(Long id) {
-
+        List<OrderDetailDTO> updateL = tradeClient.orderDetailItemId(id);
+        String sqlStatement = "com.hm.item.mapper.ItemMapper.ReStockNum";
+        boolean r = false;
+        try {
+            r = executeBatch(updateL, (sqlSession, entity) -> sqlSession.update(sqlStatement, entity));
+        } catch (Exception e) {
+            throw new BizIllegalException("恢复库存失败", e);
+        }
+        if (!r) {
+            throw new BizIllegalException("恢复库存失败！");
+        }
     }
 }

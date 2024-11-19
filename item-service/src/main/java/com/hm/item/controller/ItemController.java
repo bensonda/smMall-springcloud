@@ -2,8 +2,8 @@ package com.hm.item.controller;
 
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.hm.api.dto.ItemDTO;
-import com.hm.api.dto.OrderDetailDTO;
+import com.hm.api.domain.dto.ItemDTO;
+import com.hm.api.domain.dto.OrderDetailDTO;
 import com.hm.item.domain.po.Item;
 import com.hm.item.service.IItemService;
 import com.hmall.common.domain.PageDTO;

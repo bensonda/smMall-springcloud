@@ -1,6 +1,7 @@
 package com.hm.trade.controller;
 
 
+import com.hm.api.domain.dto.OrderDetailDTO;
 import com.hm.trade.domain.dto.OrderFormDTO;
 import com.hm.trade.domain.vo.OrderVO;
 import com.hm.trade.service.IOrderService;
@@ -11,6 +12,8 @@ import io.swagger.annotations.ApiOperation;
 import lombok.RequiredArgsConstructor;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @Api(tags = "订单管理接口")
 @RestController
@@ -36,5 +39,10 @@ public class OrderController {
     @PutMapping("/{orderId}")
     public void markOrderPaySuccess(@PathVariable("orderId") Long orderId) {
         orderService.markOrderPaySuccess(orderId);
+    }
+
+    @GetMapping("/detail/{id}")
+    public List<OrderDetailDTO> orderDetailItemId(@PathVariable("id") Long orderId){
+        return orderService.getItemIdByOrderId(orderId);
     }
 }

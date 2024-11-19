@@ -1,4 +1,4 @@
-package com.hm.api.dto;
+package com.hm.item.domain.dto;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;

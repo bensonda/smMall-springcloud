@@ -5,7 +5,7 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.hm.api.client.ItemClient;
-import com.hm.api.dto.ItemDTO;
+import com.hm.api.domain.dto.ItemDTO;
 import com.hm.cart.config.CartProperties;
 import com.hm.cart.domain.dto.CartFormDTO;
 import com.hm.cart.domain.po.Cart;

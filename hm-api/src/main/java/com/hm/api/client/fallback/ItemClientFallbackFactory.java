@@ -1,8 +1,8 @@
 package com.hm.api.client.fallback;
 
 import com.hm.api.client.ItemClient;
-import com.hm.api.dto.ItemDTO;
-import com.hm.api.dto.OrderDetailDTO;
+import com.hm.api.domain.dto.ItemDTO;
+import com.hm.api.domain.dto.OrderDetailDTO;
 import com.hmall.common.utils.CollUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cloud.openfeign.FallbackFactory;
