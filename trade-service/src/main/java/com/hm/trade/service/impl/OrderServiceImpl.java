@@ -10,6 +10,7 @@ import com.hm.api.domain.dto.OrderDetailDTO;
 import com.hm.trade.domain.dto.OrderFormDTO;
 import com.hm.trade.domain.po.Order;
 import com.hm.trade.domain.po.OrderDetail;
+import com.hm.trade.domain.vo.OrderDetailVo;
 import com.hm.trade.mapper.OrderMapper;
 import com.hm.trade.service.IOrderDetailService;
 import com.hm.trade.service.IOrderService;
@@ -22,7 +23,10 @@ import org.redisson.api.RedissonClient;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -149,5 +153,20 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         return list.stream()
                 .map(orderDetail -> new OrderDetailDTO(orderDetail.getItemId(),orderDetail.getNum()))
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<OrderDetailVo> getOrderLByUserId(Long userId) {
+        ArrayList<OrderDetailVo> ans = new ArrayList<>();
+        List<Order> olist = list(new LambdaQueryWrapper<Order>().eq(Order::getUserId, userId).orderByDesc(Order::getCreateTime));
+        for (Order o:olist){
+            List<OrderDetail> orderDetails = iOrderDetailService.list(new LambdaQueryWrapper<OrderDetail>().eq(OrderDetail::getOrderId, o.getId()));
+            OrderDetailVo detailVo = new OrderDetailVo();
+            detailVo.setOrderId(o.getId());
+            detailVo.setStatus(o.getStatus());
+            detailVo.setList(orderDetails);
+            ans.add(detailVo);
+        }
+        return ans;
     }
 }

@@ -4,6 +4,10 @@ package com.hm.item;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.hm.item.domain.dto.ItemSearchDto;
 import com.hm.item.domain.po.Item;
 import com.hm.item.service.IItemService;
@@ -194,15 +198,22 @@ public class ElasticSearchPut {
         @Override
         public void run() {
             BulkRequest bulkRequest = new BulkRequest("hm_item");
+            ObjectMapper mapper = new ObjectMapper();
+            mapper.registerModule(new JavaTimeModule());
+            mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
             for (Item item:items){
                 List<String> suggestion = new ArrayList<>();
                 suggestion.add(item.getBrand());
                 suggestion.add(item.getCategory());
                 ItemSearchDto itemSearchDto = BeanUtil.copyProperties(item, ItemSearchDto.class);
                 itemSearchDto.setSuggestion(suggestion);
-                bulkRequest.add(new IndexRequest().id(itemSearchDto.getId().toString())
-                        .source(JSONUtil.toJsonStr(itemSearchDto),XContentType.JSON));
-
+                try {
+                    String json= mapper.writeValueAsString(itemSearchDto);
+                    bulkRequest.add(new IndexRequest().id(itemSearchDto.getId().toString())
+                            .source(json,XContentType.JSON));
+                } catch (JsonProcessingException e) {
+                    throw new RuntimeException(e);
+                }
             }
             try {
                 restHighLevelClient.bulk(bulkRequest,RequestOptions.DEFAULT);

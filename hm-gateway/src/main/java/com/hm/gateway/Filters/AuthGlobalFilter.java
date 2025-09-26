@@ -57,6 +57,7 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
             }
         }
         return false;
+
     }
     @Override
     public int getOrder() {

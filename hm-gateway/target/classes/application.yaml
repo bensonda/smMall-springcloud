@@ -14,5 +14,7 @@ hm:
     excludePaths:
 #      - /search/**
       - /users/login
+      - /users/loginAdmin
+      - /users/register
       - /items/**
       - /hi

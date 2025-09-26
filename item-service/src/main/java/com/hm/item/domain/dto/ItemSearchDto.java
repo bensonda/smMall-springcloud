@@ -1,5 +1,6 @@
 package com.hm.item.domain.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -35,6 +36,7 @@ public class ItemSearchDto {
      */
     private String image;
 
+
     /**
      * 类目名称
      */
@@ -48,6 +50,9 @@ public class ItemSearchDto {
     /**
      * 规格
      */
+    @JsonProperty("spec")
+//    @JsonRawValue // 新增注解
+//    @JsonDeserialize(using = JsonStringDeserializer.class)
     private String spec;
 
     /**
@@ -58,6 +63,7 @@ public class ItemSearchDto {
     /**
      * 评论数
      */
+    @JsonProperty("comment_count")
     private Integer commentCount;
 
     /**
@@ -73,11 +79,13 @@ public class ItemSearchDto {
     /**
      * 创建时间
      */
+    @JsonProperty("create_time")
     private LocalDateTime createTime;
 
     /**
      * 更新时间
      */
+    @JsonProperty("update_time")
     private LocalDateTime updateTime;
 
     /**

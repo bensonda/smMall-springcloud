@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
@@ -76,6 +77,7 @@ public class Item implements Serializable {
     /**
      * 评论数
      */
+    @JsonProperty("comment_count")
     private Integer commentCount;
 
     /**
@@ -92,11 +94,13 @@ public class Item implements Serializable {
     /**
      * 创建时间
      */
+    @JsonProperty("create_time")
     private LocalDateTime createTime;
 
     /**
      * 更新时间
      */
+    @JsonProperty("update_time")
     private LocalDateTime updateTime;
 
     /**

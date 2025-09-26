@@ -11,4 +11,16 @@ hm:
   swagger:
     title: "黑马商城用户服务接口"
     package: com.hm.user.controller
+spring:
+  rabbitmq:
+    host: 192.168.8.3
+    port: 5672
+    virtual-host: /hm
+    username: hm
+    password: 123
+  data:
+    mongodb:
+      host: 192.168.8.3
+      database: historyDB
+      port: 27017
 

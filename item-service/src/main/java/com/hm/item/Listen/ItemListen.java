@@ -15,9 +15,7 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Objects;
+import java.util.*;
 import java.util.concurrent.LinkedBlockingQueue;
 
 @Component
@@ -25,6 +23,8 @@ import java.util.concurrent.LinkedBlockingQueue;
 public class ItemListen {
 
     LinkedBlockingQueue<Message> items = new LinkedBlockingQueue<>();
+
+    List<Message> midArray = new ArrayList<>();
     LinkedBlockingQueue<Message> completeItems = new LinkedBlockingQueue<>();
 
     private final RestHighLevelClient highLevelClient;
@@ -40,6 +40,7 @@ public class ItemListen {
 
     @Scheduled(fixedRate = 1000)
     private void updateItemExecutor() throws IOException, InterruptedException {
+
         if (!items.isEmpty()) {
             BulkRequest bulkRequest = new BulkRequest("hm_item");
             while (!items.isEmpty()) {
@@ -81,10 +82,12 @@ public class ItemListen {
                         itemMap
                 );
                 bulkRequest.add(updateRequest);
-                completeItems.add(take);
+//                completeItems.add(take);
+                midArray.add(take);
             }
             highLevelClient.bulk(bulkRequest, RequestOptions.DEFAULT);
         }
+        completeItems.addAll(midArray);
         confirm confirm = new confirm(channel);
         confirm.start();
     }

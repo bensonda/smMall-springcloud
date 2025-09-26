@@ -15,8 +15,8 @@ import java.time.LocalDateTime;
  * 
  * </p>
  *
- * @author 虎哥
- * @since 2023-05-05
+ * @author jyh
+ * @since 2024-05-05
  */
 @Data
 @EqualsAndHashCode(callSuper = false)
@@ -86,6 +86,7 @@ public class Order implements Serializable {
      * 更新时间
      */
     private LocalDateTime updateTime;
+
 
 
 }

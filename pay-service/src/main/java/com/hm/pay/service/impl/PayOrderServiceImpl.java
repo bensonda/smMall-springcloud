@@ -91,7 +91,7 @@ public class PayOrderServiceImpl extends ServiceImpl<PayOrderMapper, PayOrder> i
             save(payOrder);
             rabbitTemplate.convertAndSend("payExchange","payTTL", payOrder.getId(),msg ->{
                 msg.getMessageProperties().setDeliveryMode(MessageDeliveryMode.PERSISTENT);
-                msg.getMessageProperties().setDelay(900000);//900000
+                msg.getMessageProperties().setDelay(1800000);//30
                 return msg;
             });
             return payOrder;

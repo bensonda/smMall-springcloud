@@ -1,9 +1,11 @@
 package com.hm.item.Aspect;
 
+import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.Signature;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
+import org.aspectj.lang.annotation.Before;
 import org.aspectj.lang.annotation.Pointcut;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.stereotype.Component;
@@ -38,5 +40,8 @@ public class AspectLog {
         System.out.println(name+"\n"+requestURI +"\n"+method+"\n"+localAddr);
         return pjp.proceed();
     }
+    @Before("pointCut()")
+    public void before(JoinPoint joinPoint){
 
+    }
 }

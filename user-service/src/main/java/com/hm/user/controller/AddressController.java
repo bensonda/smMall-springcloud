@@ -1,6 +1,7 @@
 package com.hm.user.controller;
 
 
+import com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper;
 import com.hm.user.domain.dto.AddressDTO;
 import com.hm.user.domain.po.Address;
 import com.hm.user.service.IAddressService;
@@ -12,10 +13,8 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.ApiParam;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -57,5 +56,36 @@ public class AddressController {
         }
         // 3.转vo
         return BeanUtils.copyList(list, AddressDTO.class);
+    }
+    @PostMapping
+    public boolean addAddress(@RequestBody AddressDTO addressDTO){
+        Address address = BeanUtils.copyBean(addressDTO, Address.class);
+        address.setUserId(UserContext.getUser());
+        if (address.getIsDefault()==1){
+            addressService.update(new UpdateWrapper<Address>().eq("is_default",1).set("is_default",0));
+        }
+        return addressService.save(address);
+    }
+
+    @PutMapping("/{id}")
+    public boolean updateAddress(@PathVariable("id") Long id,@RequestBody AddressDTO addressDTO){
+        Address address = BeanUtils.copyBean(addressDTO, Address.class);
+        address.setId(id);
+        if (address.getIsDefault()==1){
+            addressService.update(new UpdateWrapper<Address>().eq("is_default",1).set("is_default",0));
+        }
+        return addressService.updateById(address);
+    }
+
+    @DeleteMapping("/{id}")
+    @Transactional
+    public boolean deleteAddress(@PathVariable("id") Long id){
+        Address byId = addressService.getById(id);
+        if (byId.getIsDefault()==1) {
+            List<Address> list = addressService.list();
+            Address address = list.get(0);
+            addressService.update(new UpdateWrapper<Address>().eq("id",address.getId()).set("is_default",1));
+        }
+        return addressService.removeById(id);
     }
 }

@@ -21,6 +21,7 @@ public class PayListener {
     @RabbitListener(queues = "payQueue")
     @GlobalTransactional(name = "payback")
     public void change(Message message){
+        //超时订单也发消息错误
         String string = new String(message.getBody());
         Long l = Long.valueOf(string);
         try {

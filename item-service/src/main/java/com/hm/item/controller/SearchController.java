@@ -4,8 +4,11 @@ package com.hm.item.controller;
 import cn.hutool.core.lang.TypeReference;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONUtil;
-import com.alibaba.fastjson.JSON;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.hm.item.domain.dto.ItemDTO;
 import com.hm.item.domain.dto.ItemSearchDto;
 import com.hm.item.domain.po.History;
@@ -160,30 +163,27 @@ public class SearchController {
                         mquery.addCriteria(Criteria.where("userId").is(user)).with(Sort.by(Sort.Order.desc("localDateTime"))).limit(10);
                         List<History> histories = mongoTemplate.find(mquery, History.class);
                         int size = histories.size();
-                        MoreLikeThisQueryBuilder.Item[] item1 = new MoreLikeThisQueryBuilder.Item[size];
-                        int i =0;
-                        for (History history:histories){
-                            MoreLikeThisQueryBuilder.Item item2 = new MoreLikeThisQueryBuilder.Item("hm_item", String.valueOf(history.getItemId()));
-                            item1[i]=item2;
-                            i++;
+                        if (size>0) {
+                            MoreLikeThisQueryBuilder.Item[] item1 = new MoreLikeThisQueryBuilder.Item[size];
+                            int i =0;
+                            for (History history:histories){
+                                MoreLikeThisQueryBuilder.Item item2 = new MoreLikeThisQueryBuilder.Item("hm_item", String.valueOf(history.getItemId()));
+                                item1[i]=item2;
+                                i++;
+                            }
+                            boolQuery.should(QueryBuilders.moreLikeThisQuery(new String[]{"category","brand"},null,item1)
+                                    .minTermFreq(0)
+                                    .minDocFreq(1)
+                                    .analyzer("ik_smart")
+                            );
                         }
-                        boolQuery.should(QueryBuilders.moreLikeThisQuery(new String[]{"category","brand"},null,item1)
-                                .minTermFreq(0)
-                                .minDocFreq(1)
-                                .analyzer("ik_smart")
-                        );
                     }
                     request.source().query(boolQuery);
                     request.source().from((pageNo - 1) * pageSize).size(pageSize);
                     if (sortBy != null && !sortBy.isEmpty()) {
                         request.source().sort(sortBy, query.getIsAsc() ? SortOrder.ASC:SortOrder.DESC);
                     }
-//        else {
-//            request.source().sort("update_time", SortOrder.DESC);
-//        }
-
                     SearchResponse response = highLevelClient.search(request, RequestOptions.DEFAULT);
-
                     PageDTO<ItemDTO> pageDTO = handleResponse(response);
                     stringRedisTemplate.opsForValue().set(searchKey, JSONUtil.toJsonStr(pageDTO),3, TimeUnit.MINUTES);
                     return pageDTO;
@@ -193,22 +193,27 @@ public class SearchController {
                 }
             }
         }
-        public PageDTO<ItemDTO> handleResponse(SearchResponse response){
+        public PageDTO<ItemDTO> handleResponse(SearchResponse response) throws JsonProcessingException {
             SearchHits hits = response.getHits();
             long total = hits.getTotalHits().value;
             long pages;
-            if(total%20==0){
-                pages = (total/20);
-            }else {
-                pages = (total/20)+1;
-            }
+//            if(total%20==0){
+//                pages = (total/20);
+//            }else {
+//                pages = (total/20)+1;
+//            }
+            pages=(total-1)/20+1;
 
             SearchHit[] searchHits = hits.getHits();
             List<ItemDTO> itemDTOS = new ArrayList<>();
+            ObjectMapper mapper = new ObjectMapper();
+            mapper.registerModule(new JavaTimeModule());
+            mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
             for (SearchHit hit:searchHits){
                 String sourceAsString = hit.getSourceAsString();
-                ItemSearchDto item = JSON.parseObject(sourceAsString, ItemSearchDto.class);
+                ItemSearchDto item = mapper.readValue(sourceAsString, ItemSearchDto.class);
                 ItemDTO itemDTO = BeanUtils.copyBean(item, ItemDTO.class);
+                itemDTO.setSpec(JSONUtil.toBean(itemDTO.getSpec(),String.class));
                 itemDTOS.add(itemDTO);
             }
             return new PageDTO<>(total, pages, itemDTOS);
@@ -232,7 +237,6 @@ public class SearchController {
                 String op = option.getText().toString();
                 suggestion.add(op);
             }
-
             return suggestion;
         }
 }

@@ -9,7 +9,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
-@CompoundIndex(def = "{'userId':1,'ItemId:1'}")
+@CompoundIndex(def = "{'userId':1,'ItemId’:1}")
 //@Document(collation = "history")
 @Document(collection = "history")
 @Data
@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 public class History implements Serializable {
     @org.springframework.data.annotation.Id
-    private String Id;
+    private String id;
     private Long userId;
     private Long ItemId;
     private LocalDateTime localDateTime;
